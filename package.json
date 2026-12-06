@@ -21,6 +21,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
@@ -34,7 +35,7 @@
     "start": "expo start",
     "ios": "expo start --ios",
     "android": "expo start --android",
-    "test": "jest",
+    "test": "node --test src/lib/*.test.ts && jest --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
@@ -43,6 +44,10 @@
     "preset": "jest-expo",
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/src/lib/"
+    ]
   }
 }

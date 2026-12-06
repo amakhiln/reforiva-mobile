@@ -8,7 +8,10 @@
       ]
     },
     "types": [
-      "jest"
-    ]
+      "jest",
+      "node"
+    ],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   }
 }
