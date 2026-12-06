@@ -11,7 +11,16 @@ import { Card } from "@/ui/Card";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { ChartCard } from "@/ui/charts/ChartCard";
+import { LineChart } from "@/ui/charts/LineChart";
 import { ExerciseDetails } from "./ExerciseDetails";
+
+type Metric = "top" | "e1rm" | "volume";
+const METRICS: { id: Metric; label: string; blurb: string }[] = [
+  { id: "top", label: "Top set", blurb: "Heaviest load each session" },
+  { id: "e1rm", label: "Est. 1RM", blurb: "Estimated one-rep max (Epley), sets of 1–12 reps" },
+  { id: "volume", label: "Volume", blurb: "Load × reps per session" },
+];
 
 export function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,6 +29,7 @@ export function ExerciseScreen() {
   const [data, setData] = useState<{ exercise: Exercise; history: ExerciseHistoryRow[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
+  const [metric, setMetric] = useState<Metric>("top");
 
   const load = useCallback(() => {
     setError(null);
@@ -40,6 +50,18 @@ export function ExerciseScreen() {
       change: loads.length > 1 ? loads[loads.length - 1] - loads[0] : null,
     };
   }, [history]);
+  const series = useMemo(
+    () =>
+      history
+        .map((r) => {
+          const y = metric === "top" ? r.top_load : metric === "e1rm" ? r.best_e1rm : r.volume;
+          const [yy, m, d] = r.performed_on.split("-").map(Number);
+          return y == null || y <= 0 ? null : { x: new Date(yy, m - 1, d).getTime(), y, label: formatShortDate(r.performed_on), detail: `${r.sets} sets · top ${formatKg(r.top_load ?? 0)} kg × ${r.top_reps ?? 0}` };
+        })
+        .filter((p): p is NonNullable<typeof p> => p !== null),
+    [history, metric],
+  );
+  const activeMetric = METRICS.find((m) => m.id === metric)!;
   const weighted = history.some((r) => (r.top_load ?? 0) > 0);
 
   return (
@@ -87,6 +109,25 @@ export function ExerciseScreen() {
                 ))}
               </View>
             </View>
+          )}
+          {history.length > 0 && weighted && (
+            <ChartCard
+              title={activeMetric.label}
+              subtitle={activeMetric.blurb}
+              columns={["Date", `${activeMetric.label} (kg)`, "Sets"]}
+              rows={[...series].reverse().map((p) => [p.label, formatCompact(p.y), String(history.find((r) => formatShortDate(r.performed_on) === p.label)?.sets ?? "")])}
+              controls={
+                <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 6 }}>
+                  {METRICS.map((m) => (
+                    <View key={m.id} style={{ flex: 1 }}>
+                      <Button kind={metric === m.id ? "primary" : "quiet"} label={m.label} onPress={() => setMetric(m.id)} />
+                    </View>
+                  ))}
+                </View>
+              }
+            >
+              <LineChart points={series} unit="kg" ariaLabel={`${activeMetric.label} for ${data.exercise.name} across ${series.length} sessions. Latest: ${series.length ? formatCompact(series[series.length - 1].y) : "none"} kilograms.`} />
+            </ChartCard>
           )}
           {history.length > 0 && (
             <>
