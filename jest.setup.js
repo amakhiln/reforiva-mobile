@@ -1,4 +1,4 @@
-/* eslint-env jest */
+/* global jest */
 // Reanimated needs native modules; in tests the few parts the app uses are plain stand-ins.
 jest.mock("react-native-reanimated", () => {
   const { View } = require("react-native");
