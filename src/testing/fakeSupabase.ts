@@ -9,7 +9,7 @@ export function fakeSupabase(tables: Record<string, Reply> = {}, rpcs: Record<st
     const b: Record<string, unknown> = {
       then: (ok: (v: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(reply()).then(ok, bad),
     };
-    for (const op of ["select", "insert", "update", "upsert", "delete", "eq", "neq", "gte", "lte", "lt", "gt", "in", "is", "order", "limit", "range", "maybeSingle", "single"]) {
+    for (const op of ["select", "insert", "update", "upsert", "delete", "eq", "neq", "not", "gte", "lte", "lt", "gt", "in", "is", "order", "limit", "range", "maybeSingle", "single"]) {
       b[op] = (...args: unknown[]) => {
         calls.push({ table, op, args });
         return b;
