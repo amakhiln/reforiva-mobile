@@ -1,5 +1,10 @@
-import { Stack } from "expo-router";
+import { SessionProvider } from "@/auth/SessionProvider";
+import { AppGate } from "@/ui/shell/AppGate";
 
 export default function Root() {
-  return <Stack />;
+  return (
+    <SessionProvider>
+      <AppGate />
+    </SessionProvider>
+  );
 }
