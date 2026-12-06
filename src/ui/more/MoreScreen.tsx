@@ -26,6 +26,7 @@ export function MoreScreen() {
           void signOut().finally(() => setBusy(false));
         }}
       />
+      <Button kind="quiet" label="My details" onPress={() => router.push("/welcome")} />
       <Button kind="quiet" label="Delete account" onPress={() => router.push("/more/delete-account")} />
     </Screen>
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { announceSetup } from "@/auth/setupStatus";
 import { deleteAnswers, endForMinor, flagProfile, loadSetup, saveSetup, syncProfile } from "@/data/intake";
 import {
   AUTO_ADVANCE, STEPS, afterEdit, cleanAnswers, firstUnanswered, isMinor, isSensitive, nextStep, resumeStep, savedStatus, stepError, valueOf, viaMood, visibleSteps,
@@ -50,6 +51,7 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
     await saveSetup(userId, saved.current, next);
     setStatus(next.status);
     saved.current = next.answers;
+    announceSetup({ status: next.status });
   }
 
   async function run(what: () => Promise<void>) {
@@ -86,6 +88,7 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
   async function minorEnd() {
     await endForMinor(userId, saved.current);
     saved.current = {};
+    announceSetup({ status: "skipped" });
     setStatus("skipped");
     setAnswers({});
     setMinor(true);
@@ -153,6 +156,7 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
     run(async () => {
       await deleteAnswers(userId, saved.current);
       saved.current = {};
+      announceSetup({ status: "skipped" });
       setAnswers({});
       leave();
     });

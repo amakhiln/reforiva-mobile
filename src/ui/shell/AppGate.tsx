@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { routeGate } from "@/auth/gate";
+import { onSetupAnnounced } from "@/auth/setupStatus";
 import { loadIntake, type IntakeRow } from "@/data/profile";
 import { useTheme } from "@/ui/theme";
 
@@ -28,6 +29,11 @@ export function AppGate() {
     return () => {
       live = false;
     };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    return onSetupAnnounced((row) => setLoaded({ id: userId, value: { row, failed: false } }));
   }, [userId]);
 
   const first = String(segments[0] ?? "");

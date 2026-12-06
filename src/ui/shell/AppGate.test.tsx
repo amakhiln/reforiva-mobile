@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { act, render, screen, waitFor } from "@testing-library/react-native";
+import { announceSetup } from "@/auth/setupStatus";
 import { AppGate } from "./AppGate";
 
 const mockReplace = jest.fn();
@@ -45,4 +46,16 @@ test("signed in with setup done stays where it is", async () => {
   await render(<AppGate />);
   await waitFor(() => expect(mockLoadIntake).toHaveBeenCalled());
   expect(mockReplace).not.toHaveBeenCalled();
+});
+
+test("after setup finishes, leaving for Today is not sent back to welcome by a stale answer", async () => {
+  mockSegments = ["welcome"];
+  mockLoadIntake.mockResolvedValue({ row: null, failed: false });
+  const { rerender } = await render(<AppGate />);
+  await waitFor(() => expect(mockLoadIntake).toHaveBeenCalled());
+  await act(async () => announceSetup({ status: "completed" }));
+  mockSegments = ["(tabs)"];
+  await rerender(<AppGate />);
+  await act(async () => {});
+  expect(mockReplace).not.toHaveBeenCalledWith("/welcome");
 });
