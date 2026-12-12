@@ -1,10 +1,11 @@
 import { Stack, useRouter, useSegments } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { routeGate } from "@/auth/gate";
 import { onSetupAnnounced } from "@/auth/setupStatus";
 import { loadIntake, type IntakeRow } from "@/data/profile";
+import { LaunchSplash } from "@/ui/splash/LaunchSplash";
 import { useTheme } from "@/ui/theme";
 
 type Intake = { row: IntakeRow | null; failed: boolean };
@@ -16,6 +17,8 @@ export function AppGate() {
   const { colors } = useTheme();
   const { session, loading } = useSession();
   const [loaded, setLoaded] = useState<{ id: string; value: Intake } | undefined>();
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
   const userId = session?.user.id;
   const intake = loaded?.id === userId ? loaded?.value : undefined; // another user's answer never counts
 
@@ -45,12 +48,19 @@ export function AppGate() {
     if (!waiting && gate.kind === "go") router.replace(gate.to);
   }, [waiting, gate, router]);
 
-  if (waiting || gate.kind === "go") {
-    return (
+  const body =
+    waiting || gate.kind === "go" ? (
       <View accessibilityLabel="Loading" style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}>
         <ActivityIndicator color={colors.accent} />
       </View>
+    ) : (
+      <Stack screenOptions={{ headerShown: false }} />
     );
-  }
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // The launch splash covers the first load only; after it has gone, a later wait just shows the spinner.
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {body}
+      {!splashDone && <LaunchSplash ready={!waiting} onDone={finishSplash} />}
+    </View>
+  );
 }

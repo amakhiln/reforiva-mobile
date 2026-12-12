@@ -59,3 +59,9 @@ test("after setup finishes, leaving for Today is not sent back to welcome by a s
   await act(async () => {});
   expect(mockReplace).not.toHaveBeenCalledWith("/welcome");
 });
+
+test("the launch splash covers the first load", async () => {
+  mockSession = { session: null, loading: true };
+  await render(<AppGate />);
+  expect(screen.getByTestId("launch-splash", { includeHiddenElements: true })).toBeTruthy();
+});

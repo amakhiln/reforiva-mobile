@@ -8,11 +8,33 @@ jest.mock("react-native-reanimated", () => {
   };
   return {
     __esModule: true,
-    default: { View },
+    default: { View, createAnimatedComponent: (C) => C },
+    createAnimatedComponent: (C) => C,
+    useAnimatedProps: () => ({}),
     FadeInDown: chain(),
     LinearTransition: chain(),
     useAnimatedStyle: () => ({}),
     withTiming: (v) => v,
-    Easing: { inOut: () => 0, cubic: 0 },
+    withSequence: (...v) => v[v.length - 1],
+    withRepeat: (v) => v,
+    FadeIn: chain(),
+    FadeInRight: chain(),
+    FadeInLeft: chain(),
+    ZoomIn: chain(),
+    withDelay: (_d, v) => v,
+    Easing: { inOut: () => 0, out: () => 0, cubic: 0 },
   };
 });
+
+jest.mock("expo-splash-screen", () => ({
+  preventAutoHideAsync: jest.fn(async () => true),
+  hideAsync: jest.fn(async () => {}),
+  setOptions: jest.fn(),
+}));
+
+jest.mock("expo-haptics", () => ({
+  impactAsync: jest.fn(async () => {}),
+  notificationAsync: jest.fn(async () => {}),
+  ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Error: "error", Success: "success" },
+}));
