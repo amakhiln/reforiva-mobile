@@ -5,7 +5,7 @@ import {
   goalOptions, healthFlags, reviewRows, toggleChoice, type Answers, type Option, type StepId,
 } from "@/lib/intake";
 import { Button } from "@/ui/Button";
-import { Field } from "@/ui/Field";
+import { AuthField } from "@/ui/auth/AuthField";
 import { Text } from "@/ui/Text";
 import { radius, useTheme } from "@/ui/theme";
 import { Choices } from "./Choices";
@@ -14,7 +14,7 @@ import { LookPicker } from "./LookPicker";
 function Num({ label, value, onChange, placeholder }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string }) {
   const [text, setText] = useState(value === undefined ? "" : String(value));
   return (
-    <Field
+    <AuthField
       label={label}
       keyboardType="decimal-pad"
       value={text}
@@ -83,7 +83,7 @@ export function Question({ step, answers: a, onChange }: { step: StepId; answers
 
   switch (step) {
     case "name":
-      return <Field label="Your name (optional)" value={a.name ?? ""} maxLength={NAME_MAX} onChangeText={(name) => onChange({ name })} autoComplete="name" />;
+      return <AuthField label="Your name (optional)" value={a.name ?? ""} maxLength={NAME_MAX} onChangeText={(name) => onChange({ name })} autoComplete="name" />;
     case "birth_year":
       return <Num label="Year of birth" placeholder="e.g. 1995" value={a.birth_year} onChange={(birth_year) => onChange({ birth_year })} />;
     case "goal":
@@ -96,7 +96,7 @@ export function Question({ step, answers: a, onChange }: { step: StepId; answers
       return (
         <View style={{ gap: 16 }}>
           {pickMany("Sore or injured areas", INJURIES, "injuries")}
-          <Field label="Anything to add? (optional)" value={a.injury_note ?? ""} maxLength={NOTE_MAX} onChangeText={(injury_note) => onChange({ injury_note })} />
+          <AuthField label="Anything to add? (optional)" value={a.injury_note ?? ""} maxLength={NOTE_MAX} onChangeText={(injury_note) => onChange({ injury_note })} />
         </View>
       );
     case "sex":
@@ -130,8 +130,8 @@ export function Question({ step, answers: a, onChange }: { step: StepId; answers
       return (
         <View style={{ gap: 16 }}>
           {pickMany("Allergies", ALLERGIES, "allergies")}
-          <Field label="Other allergies (optional)" value={a.allergy_note ?? ""} maxLength={NOTE_MAX} onChangeText={(allergy_note) => onChange({ allergy_note })} />
-          <Field label="Foods you dislike (optional)" value={a.dislikes ?? ""} maxLength={NOTE_MAX} onChangeText={(dislikes) => onChange({ dislikes })} />
+          <AuthField label="Other allergies (optional)" value={a.allergy_note ?? ""} maxLength={NOTE_MAX} onChangeText={(allergy_note) => onChange({ allergy_note })} />
+          <AuthField label="Foods you dislike (optional)" value={a.dislikes ?? ""} maxLength={NOTE_MAX} onChangeText={(dislikes) => onChange({ dislikes })} />
         </View>
       );
     case "meals":

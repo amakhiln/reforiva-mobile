@@ -24,6 +24,7 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
   const [busy, setBusy] = useState(false);
   const [minor, setMinor] = useState(false);
   const [nod, setNod] = useState(0);
+  const [dir, setDir] = useState<"fwd" | "back">("fwd"); // which way the next question slides in
   const hasProfile = useRef(false);
   const saved = useRef<Answers>({}); // what is kept if a question is left half filled
   const saving = useRef(false);
@@ -70,6 +71,8 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
   }
 
   function go(to: StepId, back: StepId | null = null) {
+    const order = Object.keys(STEPS);
+    setDir(order.indexOf(to) < order.indexOf(step) ? "back" : "fwd");
     setProblem(null);
     setNod(0);
     setStep(to);
@@ -166,5 +169,5 @@ export function useSetup(userId: string | null, year: number, leave: () => void)
   const mood = viaMood(step, { busy, invalid: problem !== null, newSection: false });
   const title = step === "done" && answers.name ? `You’re all set, ${answers.name}` : STEPS[step].title;
 
-  return { phase, error, retry: load, status, answers, step, returnTo, problem, notice, busy, minor, nod, mood, title, position, total: steps.length, isQuestion: position > 0, change, advance, skip, edit, finish, later, remove, valueOf };
+  return { dir, phase, error, retry: load, status, answers, step, returnTo, problem, notice, busy, minor, nod, mood, title, position, total: steps.length, isQuestion: position > 0, change, advance, skip, edit, finish, later, remove, valueOf };
 }

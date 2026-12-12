@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { SetupScreen } from "./SetupScreen";
 
@@ -93,4 +94,38 @@ test("a load failure offers a retry and Today", async () => {
   expect(await screen.findByText(/offline/)).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Hi, I’m Via")).toBeTruthy();
+});
+
+test("the progress bar says which question of how many", async () => {
+  mockLoad.mockResolvedValue({ status: "in_progress", step: "name", answers: {}, hasProfile: false });
+  await render(<SetupScreen />);
+  expect(await screen.findByLabelText(/^You, question 1 of \d+$/)).toBeTruthy();
+});
+
+test("tapping a choice gives a small haptic tap", async () => {
+  mockLoad.mockResolvedValue({ status: "in_progress", step: "goal", answers: { birth_year: 1990, training_caution: false, see_professional: false }, hasProfile: false });
+  jest.mocked(Haptics.impactAsync).mockClear();
+  await render(<SetupScreen />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Build muscle" }));
+  expect(Haptics.impactAsync).toHaveBeenCalled();
+});
+
+const full = {
+  name: "Akhil", birth_year: 1990, sex: "male", height_cm: 180, weight_kg: 80, training_caution: false, see_professional: false, goal: "muscle", look: "athletic",
+  injuries: ["none"], experience: "new", days: [1, 3, 5], session_minutes: 45, equipment: ["gym"], diet: "any", allergies: ["none"], meals: 3, cuisine: "mixed",
+};
+
+test("the review groups answers by section, each editable", async () => {
+  mockLoad.mockResolvedValue({ status: "completed", step: "done", answers: full, hasProfile: true });
+  await render(<SetupScreen />);
+  for (const section of ["YOU", "HEALTH", "GOAL", "TRAINING", "FOOD"]) expect(await screen.findByText(section)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Edit Goal: Build muscle" })).toBeTruthy();
+});
+
+test("when setup is done, it says so and offers Today", async () => {
+  mockLoad.mockResolvedValue({ status: "completed", step: "review", answers: full, hasProfile: true });
+  await render(<SetupScreen />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Save changes" }));
+  expect(await screen.findByText(/You’re all set, Akhil/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Go to Today" })).toBeTruthy();
 });

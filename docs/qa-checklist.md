@@ -41,3 +41,15 @@ Sign in, sign up, forgot password, reset password, Welcome (Hi, intro, each ques
 
 ## Known gaps (from the build ledger; not bugs to file)
 Skip control and Reset week on Today, Via finish card, add/swap/move/remove exercises inside a workout, reset a workout, add/replace exercise in the plan, huddle ("Build a new plan"), Coach, Nutrition, weekly review, push notifications, offline logging, universal links.
+
+## Launch splash
+- [ ] Cold start (development build, not Expo Go): the faint R shows at once, then a warm glow rises, an orange tile blooms, the R is traced in bold, the waypoint dot lights with a ring, then it fades into the app (about 2 s).
+- [ ] The hand-over from the native splash to the animated one does not jump or flash (same R, same place), in light and dark.
+- [ ] Reduce Motion on: the finished mark shows at once, then a plain fade.
+- [ ] Slow network: the finished mark holds until sign-in status is known, and lets go after 8 s at most.
+- [ ] Android 12+: note how the system splash icon looks next to the animated one.
+
+## Today and Welcome (revamp)
+- [ ] Today: greeting by name (or plain), the progress ring fills on arrival, the week strip shows done / today / planned / rest, the gradient session card, a calm Done card, a Rest day card; pull to refresh; the skeleton shows while loading.
+- [ ] Welcome: Hi on the glow, glide to the intro with the three-stop route and the gradient button; each question slides in (from the left when going back); the Continue bar stays pinned and rises above the keyboard; choice cards tick with a light haptic; the review is grouped by section; Done has the glow burst and Go to Today.
+- [ ] Both: light and dark, Reduce Motion, largest text size, small phone.
